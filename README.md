@@ -195,9 +195,3 @@ backend/.venv/bin/python scripts/run_evals.py --limit 40
 
 - **Gemini Free-Tier Rate Limit (15 RPM)**: Burst evaluations trigger `429 RESOURCE_EXHAUSTED`, handled automatically via `_generate_with_backoff` exponential retries (increasing burst latency).
 - **Future Improvements**: Live WebSocket order push notifications, multi-restaurant split carts, and voice-to-text ordering.
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
