@@ -40,6 +40,16 @@ class Settings(BaseSettings):
     ORDER_SIMULATOR_INTERVAL_SECONDS: float = Field(default=5.0, gt=0.1)
     ENABLE_ORDER_SIMULATOR: bool = Field(default=True)
 
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        url = v.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg2://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + url[len("postgresql://") :]
+        return url
+
     @field_validator("ENVIRONMENT")
     @classmethod
     def validate_environment(cls, v: str) -> str:
@@ -56,8 +66,13 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     settings = Settings()
-    if settings.ENVIRONMENT == "production" and settings.JWT_SECRET.startswith("dev-only-"):
-        raise RuntimeError(
-            "JWT_SECRET must be set to a secure value in production environment."
-        )
+    if settings.ENVIRONMENT == "production":
+        if settings.JWT_SECRET.startswith("dev-only-") or settings.JWT_SECRET == "change-me-to-a-secure-random-secret":
+            raise RuntimeError(
+                "JWT_SECRET must be set to a secure value in production environment."
+            )
+        if settings.is_sqlite:
+            raise RuntimeError(
+                "SQLite cannot be used in production. Set DATABASE_URL to a PostgreSQL connection string."
+            )
     return settings

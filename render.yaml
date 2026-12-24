@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: ALLOW_EVAL_TOKEN
+        value: "true"
+      - key: TOKEN_EXPIRY_MINUTES
+        value: "1440"
+      - key: CONFIRMATION_EXPIRY_MINUTES
+        value: "10"
+      - key: DELIVERY_SPEED_KMPH
+        value: "25.0"
+      - key: DELIVERY_BASE_FEE
+        value: "30.0"

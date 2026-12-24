@@ -44,9 +44,17 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    allowed_origins = [
+        o.strip() for o in settings.FRONTEND_URL.split(",") if o.strip()
+    ]
+    if settings.ENVIRONMENT != "production":
+        for dev_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+            if dev_origin not in allowed_origins:
+                allowed_origins.append(dev_origin)
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.FRONTEND_URL, "http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

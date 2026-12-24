@@ -14,4 +14,4 @@ COPY scripts ./scripts
 ENV PYTHONPATH=/app/backend
 EXPOSE 8000
 
-CMD ["sh", "-c", "cd /app/backend && alembic upgrade head && cd /app && python scripts/seed_database.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "cd /app/backend && alembic upgrade head && cd /app && python scripts/seed_database.py && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
